@@ -1,0 +1,8 @@
+# LF in the repo and in every working tree, on every OS; .editorconfig agrees.
+* text=auto eol=lf
+
+# Binary: never normalise.
+*.pptx binary
+*.pdf  binary
+*.png  binary
+*.jpg  binary

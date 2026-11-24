@@ -1,0 +1,15 @@
+# Environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# PowerPoint lock files, left while a deck is open
+~$*.pptx
+
+# Slide images from tools/render_pptx.py
+renders/
+
+# OS noise
+.DS_Store
+Thumbs.db

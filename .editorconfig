@@ -1,0 +1,20 @@
+# Editor defaults, so every editor writes what git expects; see https://editorconfig.org.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{py,css}]
+indent_style = space
+indent_size = 4
+
+[*.{json,svg}]
+indent_style = space
+indent_size = 2
+
+# Two trailing spaces are a Markdown hard line break.
+[*.md]
+trim_trailing_whitespace = false

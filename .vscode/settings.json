@@ -1,0 +1,5 @@
+{
+  // Registers the theme with Marp for VS Code; a deck picks it with `theme: plain`.
+  // Marp ignores it until you trust this folder (Workspaces: Manage Workspace Trust).
+  "markdown.marp.themes": ["./tools/plain.css"]
+}

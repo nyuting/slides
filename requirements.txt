@@ -1,0 +1,6 @@
+# For pip users: pip install -r requirements.txt
+# (uv users need nothing: `uv run tools/build_pptx.py` reads the list at the top of the script.)
+python-pptx>=1.0               # writes the .pptx
+Pillow>=10.1                   # measures text, so blocks don't overlap
+lxml>=5.0                      # edits the PowerPoint XML that python-pptx doesn't cover
+pywin32; sys_platform == "win32"   # tools/render_pptx.py only: drives PowerPoint

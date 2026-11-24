@@ -1,0 +1,6 @@
+# ruff settings for the scripts in tools/ (the style of github.com/nyuting/radar-forge).
+line-length = 100
+target-version = "py310"  # as the scripts' requires-python
+
+[lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF"]

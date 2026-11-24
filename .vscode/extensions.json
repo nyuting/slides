@@ -1,0 +1,4 @@
+{
+  // VS Code offers to install these when you open the folder.
+  "recommendations": ["marp-team.marp-vscode", "anthropic.claude-code"]
+}
