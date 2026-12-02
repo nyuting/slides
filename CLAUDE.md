@@ -53,6 +53,11 @@ guess is the average deck on the topic.
 - **No buzzwords or slogans.** Not: leverage, unlock, seamless, game-changer, cutting-edge,
   transformative, revolutionise, paradigm shift, synergy, empower, next-generation, world-class,
   "force multiplier", "the way forward", "from X to Y". Say the specific thing instead.
+- **Tight, active prose.** Active voice: name who did what. Cut filler ("very", "in order to",
+  "it is important to note") and say each point once, on the slide or in the notes, not both.
+  Open each slide's notes with its point; end them with a line that leads into the next slide.
+  The closing slide says what happens next. Stated uncertainty is not clutter: keep it, once.
+  Then rewrite: a second pass over every slide and note, cutting and sharpening.
 - **White box.** Show the mechanics: block diagrams of what goes in, what happens and what
   comes out. Define each term the audience may not know on first use or in a glossary slide.
   Give enough of the how to build intuition. No black-box claims ("the AI figures it out").
@@ -75,10 +80,14 @@ guess is the average deck on the topic.
 
 - [ ] Every term the audience may not know is defined
 - [ ] No buzzwords; each title says something specific
+- [ ] Active voice, no filler; a rewrite pass done
 - [ ] No table or columns forcing a comparison that isn't one-to-one
 - [ ] Every number and claim has a source, or is marked as an estimate
 - [ ] Each part's meta-question is answered in the notes
-- [ ] One idea per slide, and the layouts vary (diagram, cards, columns, callout, table, code)
+- [ ] **Structure:** one idea per slide; asides, caveats and evidence in the notes or appendix
+- [ ] **Order:** the titles alone, read in order, tell one story, and each leads to the next
+- [ ] **Repeats:** no two slides make the same point, and no point is on both a slide and its notes
+- [ ] The layouts vary (diagram, cards, columns, callout, table, code)
 - [ ] `build_pptx.py` exits 0, and the slide images (or the preview) look right
 
 ## Marp formatting
