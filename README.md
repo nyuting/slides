@@ -159,6 +159,10 @@ it into `figs/` and add it to the `.md` by hand.
 | `<!-- _class: cards -->`, `cols`, `dense`, `title` | the same layout |
 | `<!-- header: "1 · Part" -->` | a part label, and a PowerPoint section |
 
+An SVG figure may use boxes, circles, lines, elbows (`<polyline>`), polygons, paths with
+curves, arrowheads, and mixed bold and plain text on one line (`<tspan>`);
+[CLAUDE.md](CLAUDE.md#figures) has the list, and the appendix of `radar.md` an example of each.
+
 Maths, HTML, background images and footers show in the preview but not in the `.pptx`; the
 build warns about each.
 

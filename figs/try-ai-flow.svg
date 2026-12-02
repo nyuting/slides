@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 270" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5B6470"/>
+    </marker>
+  </defs>
+
+  <!-- Where we start: one stage of a chain we already have -->
+  <g font-size="21" fill="#1F2328" text-anchor="middle">
+    <rect x="10" y="95" width="230" height="80" rx="10" fill="#FFFFFF" stroke="#8C959F" stroke-width="2"/>
+    <text x="125" y="130" font-weight="600">One stage</text>
+    <text x="125" y="156" font-size="16" fill="#5B6470">of a classical chain</text>
+  </g>
+
+  <!-- The question: a <polygon> diamond -->
+  <polygon points="480,15 680,135 480,255 280,135" fill="#EEF3FA" stroke="#1F4E8C" stroke-width="2"/>
+  <g font-size="19" fill="#1F2328" text-anchor="middle">
+    <text x="480" y="128" font-weight="600">Classical algorithm</text>
+    <text x="480" y="154" font-weight="600">optimal for this data?</text>
+  </g>
+
+  <!-- The answers: <text> with a bold <tspan> -->
+  <g font-size="20" fill="#1F2328">
+    <rect x="790" y="10" width="400" height="90" rx="10" fill="#FFFFFF" stroke="#8C959F" stroke-width="2"/>
+    <text x="815" y="48"><tspan font-weight="600">Yes:</tspan> keep it</text>
+    <text x="815" y="78" font-size="16" fill="#5B6470">AI can at best match it</text>
+
+    <rect x="790" y="170" width="400" height="90" rx="10" fill="#1F4E8C"/>
+    <text x="815" y="208" fill="#FFFFFF"><tspan font-weight="600">No:</tspan> try a learned piece</text>
+    <text x="815" y="238" font-size="16" fill="#FFFFFF">where the model is mismatched or unknown</text>
+  </g>
+
+  <!-- Arrows: a <line>, then two <polyline> elbows -->
+  <g stroke="#5B6470" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+    <line x1="242" y1="135" x2="277" y2="135"/>
+    <polyline points="682,135 730,135 730,55 787,55"/>
+    <polyline points="730,135 730,215 787,215"/>
+  </g>
+</svg>

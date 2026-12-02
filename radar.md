@@ -296,3 +296,59 @@ Template and this deck: [github.com/nyuting/slides](https://github.com/nyuting/s
 <!--
 Stop presenting, start listening. Write down the tools people name: they are the next session.
 -->
+
+---
+
+<!-- header: "Appendix · Figure patterns" -->
+
+# When to try AI on a stage
+
+![w:1100](figs/try-ai-flow.svg)
+
+- The hybrid-advantage slide as a decision: predict first, then train
+
+<!--
+What this part is about: three figures that show what an SVG in figs/ can hold and still come out as shapes in PowerPoint. Each is a pattern to copy, with content from earlier in the talk.
+
+Figure pattern: a decision. The diamond is a <polygon points="...">; the two answers start with a bold word, written as <tspan font-weight="600"> inside the <text>; the elbow arrows are <polyline points="..."> with marker-end.
+
+Talking points
+- Same point as the hybrid-advantage slide: if the classical algorithm is optimal for the data, a learned piece can at best match it, so we skip it.
+- Where the model is mismatched or unknown, that is where a learned piece can win. Task 4 asks for the detection-theory argument before anything is trained.
+
+Next: the same graph a GNN works on, drawn with curves.
+-->
+
+---
+
+# Data association as a graph
+
+![w:1100](figs/association.svg)
+
+- A **GNN** passes messages along every candidate pair, both ways
+
+<!--
+Figure pattern: a graph with curved links. Each link is a <path d="M x,y Q cx,cy x,y"> with marker-start and marker-end; the build cuts each curve into short straight pieces. The captions use letter-spacing, and the note at the bottom right mixes a bold accent <tspan> with plain text.
+
+Talking points
+- The tracker has to decide which measurement belongs to which track. Most pairs are clear; m2 and m4 each fit two tracks.
+- Intern task 9 asks whether a graph network, passing messages between tracks and measurements, resolves those better than the assignment our trackers use now. An open question, not a result.
+
+Next: the loop that made these slides.
+-->
+
+---
+
+# The loop behind each deck
+
+![w:1100](figs/slide-loop.svg)
+
+- The `CLAUDE.md` process, as a figure: build and look every round
+
+<!--
+Figure pattern: a pipeline with a loop back. The row is <rect>s joined by <line>s; the loop is one <polyline> with four points and a marker-end, so it stays a single shape you can drag in PowerPoint.
+
+Talking points
+- Outline first, then the .md, then build: every WARNING is fixed by cutting text, not shrinking the font.
+- Look at every slide, then ask what to change, and go round again from the .md. A few rounds is normal.
+-->

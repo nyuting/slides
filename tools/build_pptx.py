@@ -64,9 +64,12 @@ Words used in this file
     header     the small part label top left; each new one starts a PowerPoint section
     PALETTE    the theme colours; shapes in them follow PowerPoint's Design > Variants > Colors
 
-SVG figures may use <rect>, <circle>, <ellipse>, <line> (arrowheads from marker-start or
-marker-end), <text> (one line each) and <g> (to share attributes). That is enough for block
-diagrams; anything else is skipped with a warning.
+SVG figures may use <rect>, <circle>, <ellipse>, <line>, <polyline>, <polygon>, <path> (M L H V
+Q C Z; curves become short straight pieces), <text> (one line each; a <tspan> inside it takes
+its own font-weight, fill, font-size and dx, for mixed styles on one line; letter-spacing is
+kept) and <g> (to share attributes). Lines, polylines and paths get arrowheads from
+marker-start or marker-end. That is enough for block diagrams; anything else is skipped with a
+warning.
 
 Sections of this file
 ---------------------
@@ -92,6 +95,7 @@ import uuid
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -911,10 +915,103 @@ def draw_image(slide: Any, block: Block, y: float, base: Path) -> float:
 SVG_NS = "{http://www.w3.org/2000/svg}"
 INHERITED = (  # attributes a <g> passes down to its children
     "fill", "stroke", "stroke-width", "stroke-dasharray", "font-size", "font-weight",
-    "text-anchor", "marker-start", "marker-end",
+    "text-anchor", "letter-spacing", "marker-start", "marker-end",
 )  # fmt: skip
 SKIPPED = {"defs", "title", "desc", "style", "metadata"}  # nothing to draw
 NAMED_COLOURS = {"white": "FFFFFF", "black": "000000"}
+CURVE_STEPS = 16  # a curve in a <path> becomes this many straight pieces
+PATH_TOKEN = re.compile(r"[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+
+Point = tuple[float, float]
+
+
+def _inherit(el: ET.Element, parent: dict[str, str]) -> dict[str, str]:
+    """The parent's inherited attributes, overridden by this element's own."""
+    a = dict(parent)
+    for k in INHERITED:
+        if el.get(k) is not None:
+            a[k] = el.get(k, "")
+    return a
+
+
+def _bezier(points: list[Point], t: float) -> Point:
+    """A point on a Bézier curve with these control points (de Casteljau)."""
+    while len(points) > 1:
+        points = [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in pairwise(points)]
+    return points[0]
+
+
+def parse_path(d: str, name: str) -> list[tuple[list[Point], bool]]:
+    """An SVG path's d= -> subpaths, each (points, closed). Curves become straight pieces.
+
+    Understands M L H V Q C Z, absolute (capital) and relative (small). Anything else stops
+    the parse with a warning, and the path is drawn up to there.
+    """
+    tokens = PATH_TOKEN.findall(d)
+    subpaths: list[tuple[list[Point], bool]] = []
+    pts: list[Point] = []
+    x = y = 0.0
+    cmd, i = "", 0
+
+    def nums(n: int) -> list[float]:
+        nonlocal i
+        vals = tokens[i : i + n]
+        if len(vals) < n or any(v.isalpha() for v in vals):
+            raise ValueError
+        i += n
+        return [float(v) for v in vals]
+
+    while i < len(tokens):
+        if tokens[i].isalpha():
+            cmd = tokens[i]
+            i += 1
+            if cmd in "Zz":
+                if pts:
+                    subpaths.append((pts, True))
+                    x, y = pts[0]
+                pts = []
+                continue
+        if not cmd or cmd not in "MmLlHhVvQqCc":
+            warn(f"{name}: path command '{cmd or tokens[i]}' is not supported; path cut short")
+            break
+        rel = cmd.islower()
+        ox, oy = (x, y) if rel else (0.0, 0.0)
+        c = cmd.upper()
+        if c != "M" and not pts:  # drawing on after a Z starts from where Z left the pen
+            pts = [(x, y)]
+        try:
+            v = nums({"M": 2, "L": 2, "H": 1, "V": 1, "Q": 4, "C": 6}[c])
+        except ValueError:
+            warn(f"{name}: path command '{cmd}' is missing numbers; path cut short")
+            break
+        if c == "M":
+            if len(pts) > 1:
+                subpaths.append((pts, False))
+            x, y = v[0] + ox, v[1] + oy
+            pts = [(x, y)]
+            cmd = "l" if rel else "L"  # more pairs after a moveto are lines
+        elif c == "L":
+            x, y = v[0] + ox, v[1] + oy
+            pts.append((x, y))
+        elif c == "H":
+            x = v[0] + ox
+            pts.append((x, y))
+        elif c == "V":
+            y = v[0] + oy
+            pts.append((x, y))
+        else:  # Q or C: control points, then the end point
+            ctrl = [(x, y)] + [(v[k] + ox, v[k + 1] + oy) for k in range(0, len(v), 2)]
+            pts += [_bezier(ctrl, k / CURVE_STEPS) for k in range(1, CURVE_STEPS + 1)]
+            x, y = ctrl[-1]
+    if len(pts) > 1:
+        subpaths.append((pts, False))
+    return subpaths
+
+
+def parse_points(points: str) -> list[Point]:
+    """A polyline's or polygon's points= -> a list of (x, y)."""
+    v = [float(n) for n in PATH_TOKEN.findall(points)]
+    return list(zip(v[0::2], v[1::2], strict=False))  # an odd last number is dropped
 
 
 def _hex(value: str | None) -> str | None:
@@ -967,14 +1064,96 @@ def draw_svg(slide: Any, path: Path, x0: float, y0: float, w_in: float) -> float
         style_line(sh.line, a)
         sh.shadow.inherit = False
 
+    def add_arrows(line: Any, a: dict[str, str]) -> None:
+        """Arrowheads from marker-start and marker-end (any marker becomes a triangle)."""
+        ln = line._get_or_add_ln()
+        if a.get("marker-start"):
+            etree.SubElement(ln, qn("a:headEnd")).set("type", "triangle")
+        if a.get("marker-end"):
+            etree.SubElement(ln, qn("a:tailEnd")).set("type", "triangle")
+
+    def freeform(subpaths: list[tuple[list[Point], bool]], a: dict[str, str], tag: str) -> None:
+        """Polylines, polygons and paths: one freeform shape, editable point by point."""
+        subpaths = [(pts, closed) for pts, closed in subpaths if len(pts) > 1]
+        if not subpaths:
+            return
+
+        def emu(p: Point) -> tuple[int, int]:
+            return int(Inches(to_x(p[0]))), int(Inches(to_y(p[1])))
+
+        builder = shapes.build_freeform(*emu(subpaths[0][0][0]))
+        for k, (pts, closed) in enumerate(subpaths):
+            if k:
+                builder.move_to(*emu(pts[0]))
+            builder.add_line_segments([emu(p) for p in pts[1:]], close=closed)
+        sh = builder.convert_to_shape()
+        sh.name = f"{tag.capitalize()} {len(shapes)}"
+        fill_and_line(sh, a)
+        add_arrows(sh.line, a)
+
+    def draw_text(el: ET.Element, a: dict[str, str]) -> None:
+        """A <text>, its <tspan>s as runs of their own weight, colour and size."""
+        spans: list[tuple[str, dict[str, str]]] = []  # (text, attributes)
+        if el.text:
+            spans.append((el.text, a))
+        for child in el:
+            if child.tag.replace(SVG_NS, "") != "tspan":
+                continue
+            if child.get("x") or child.get("y") or child.get("dy"):
+                warn(f"{path.name}: <tspan> x=, y= or dy= is not supported; one <text> per line")
+            ca = _inherit(child, a)
+            txt = "".join(child.itertext())
+            dx = float(child.get("dx", 0))
+            if dx:  # a nudge to the right: as many spaces as fill it
+                space = width_pt(" ", float(ca.get("font-size", 16)))  # in SVG units
+                txt = " " * max(1, round(dx / space)) + txt.lstrip()
+            spans.append((txt, ca))
+            if child.tail:
+                spans.append((child.tail, a))
+        # SVG collapses runs of white space to one space, and trims both ends of the line
+        spans = [(re.sub(r"\s+", " ", t), sa) for t, sa in spans]
+        spans = [(t, sa) for t, sa in spans if t]
+        if not spans:
+            return
+        spans[0] = (spans[0][0].lstrip(), spans[0][1])
+        spans[-1] = (spans[-1][0].rstrip(), spans[-1][1])
+
+        runs = []  # (text, size in pt, bold, colour, letter spacing in pt)
+        for t, sa in spans:
+            if not t:
+                continue
+            size = float(sa.get("font-size", 16)) * s * 72
+            bold = sa.get("font-weight") in ("600", "700", "800", "900", "bold")
+            colour = _hex(sa.get("fill")) or PALETTE["text"]
+            spacing = float(sa.get("letter-spacing", 0) or 0) * s * 72
+            runs.append((t, size, bold, colour, spacing))
+        if not runs:
+            return
+        width = sum(width_pt(t, sz, b) + sp * len(t) for t, sz, b, _, sp in runs)
+        tw = width / 72 * 1.06 + 0.06  # a little spare, so no wrap
+        fs = max(sz for _, sz, *_ in runs) / 72 / s  # the tallest run sets the line
+        anchor = a.get("text-anchor", "start")
+        x = to_x(el.get("x"))
+        left = x - tw / 2 if anchor == "middle" else x - tw if anchor == "end" else x
+        top = to_y(el.get("y")) - ASCENT * fs * s  # SVG y is the baseline; PPT wants the top
+        tb = shapes.add_textbox(Inches(left), Inches(top), Inches(tw), Inches(LINE * fs * s))
+        prep_frame(tb.text_frame, wrap=False)
+        p = tb.text_frame.paragraphs[0]
+        p.alignment = {"middle": PP_ALIGN.CENTER, "end": PP_ALIGN.RIGHT}.get(anchor, PP_ALIGN.LEFT)
+        for t, sz, b, colour, sp in runs:
+            r = p.add_run()
+            r.text = t
+            r.font.size = Pt(sz)
+            r.font.bold = b
+            set_color(r.font.color, colour)
+            if sp:
+                r.font._rPr.set("spc", str(round(sp * 100)))  # hundredths of a point
+
     def walk(el: ET.Element, inherited: dict[str, str]) -> None:
         tag = el.tag.replace(SVG_NS, "")
         if tag in SKIPPED:
             return
-        a = dict(inherited)
-        for k in INHERITED:
-            if el.get(k) is not None:
-                a[k] = el.get(k, "")
+        a = _inherit(el, inherited)
         if el.get("transform"):
             warn(f"{path.name}: transform= is not supported; that element may be misplaced")
 
@@ -1002,24 +1181,8 @@ def draw_svg(slide: Any, path: Path, x0: float, y0: float, w_in: float) -> float
             fill_and_line(sh, a)
 
         elif tag == "text":
-            txt = "".join(el.itertext()).strip()
-            fs = float(a.get("font-size", 16))
-            size = fs * s * 72
-            bold = a.get("font-weight") in ("600", "700", "bold")
-            tw = width_pt(txt, size, bold) / 72 * 1.06 + 0.06  # a little spare, so no wrap
-            anchor = a.get("text-anchor", "start")
-            x = to_x(el.get("x"))
-            left = x - tw / 2 if anchor == "middle" else x - tw if anchor == "end" else x
-            top = to_y(el.get("y")) - ASCENT * fs * s  # SVG y is the baseline; PPT wants the top
-            tb = shapes.add_textbox(Inches(left), Inches(top), Inches(tw), Inches(LINE * fs * s))
-            prep_frame(tb.text_frame, wrap=False)
-            p = tb.text_frame.paragraphs[0]
-            p.alignment = {"middle": PP_ALIGN.CENTER, "end": PP_ALIGN.RIGHT}.get(
-                anchor, PP_ALIGN.LEFT
-            )
-            colour = _hex(a.get("fill")) or PALETTE["text"]
-            add_runs(p, [Run(txt)], size, color=colour, bold=bold, bold_color=colour)
-            return  # <tspan>s inside are already in txt
+            draw_text(el, a)
+            return  # its <tspan>s are drawn as runs
 
         elif tag == "line":
             cn = shapes.add_connector(
@@ -1028,11 +1191,13 @@ def draw_svg(slide: Any, path: Path, x0: float, y0: float, w_in: float) -> float
                 Inches(to_x(el.get("x2"))), Inches(to_y(el.get("y2"))),
             )  # fmt: skip
             style_line(cn.line, a)
-            ln = cn.line._get_or_add_ln()
-            if a.get("marker-start"):
-                etree.SubElement(ln, qn("a:headEnd")).set("type", "triangle")
-            if a.get("marker-end"):
-                etree.SubElement(ln, qn("a:tailEnd")).set("type", "triangle")
+            add_arrows(cn.line, a)
+
+        elif tag in ("polyline", "polygon"):
+            freeform([(parse_points(el.get("points", "")), tag == "polygon")], a, tag)
+
+        elif tag == "path":
+            freeform(parse_path(el.get("d", ""), path.name), a, tag)
 
         elif tag not in ("svg", "g"):
             warn(f"{path.name}: <{tag}> is not supported; skipped")

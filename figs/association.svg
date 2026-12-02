@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5B6470"/>
+    </marker>
+  </defs>
+
+  <!-- Captions: letter-spacing is kept in PowerPoint -->
+  <text x="10" y="24" font-size="16" fill="#5B6470" font-weight="600" letter-spacing="1.5">TRACKS</text>
+  <text x="10" y="290" font-size="16" fill="#5B6470" font-weight="600" letter-spacing="1.5">MEASUREMENTS, THIS SCAN</text>
+
+  <!-- Tracks -->
+  <g font-size="21" fill="#FFFFFF" text-anchor="middle" font-weight="600">
+    <rect x="160" y="36" width="180" height="60" rx="10" fill="#1F4E8C"/>
+    <text x="250" y="73">Track 1</text>
+    <rect x="510" y="36" width="180" height="60" rx="10" fill="#1F4E8C"/>
+    <text x="600" y="73">Track 2</text>
+    <rect x="860" y="36" width="180" height="60" rx="10" fill="#1F4E8C"/>
+    <text x="950" y="73">Track 3</text>
+  </g>
+
+  <!-- Measurements -->
+  <g font-size="17" fill="#1F2328" text-anchor="middle">
+    <circle cx="160" cy="226" r="24" fill="#FFFFFF" stroke="#8C959F" stroke-width="2"/>
+    <text x="160" y="232">m1</text>
+    <circle cx="420" cy="226" r="24" fill="#EEF3FA" stroke="#1F4E8C" stroke-width="2"/>
+    <text x="420" y="232">m2</text>
+    <circle cx="620" cy="226" r="24" fill="#FFFFFF" stroke="#8C959F" stroke-width="2"/>
+    <text x="620" y="232">m3</text>
+    <circle cx="790" cy="226" r="24" fill="#EEF3FA" stroke="#1F4E8C" stroke-width="2"/>
+    <text x="790" y="232">m4</text>
+    <circle cx="1040" cy="226" r="24" fill="#FFFFFF" stroke="#8C959F" stroke-width="2"/>
+    <text x="1040" y="232">m5</text>
+  </g>
+
+  <!-- Candidate pairs: curved <path>s (Q), arrowheads at both ends -->
+  <g stroke="#5B6470" stroke-width="2" fill="none" marker-start="url(#arrow)" marker-end="url(#arrow)">
+    <path d="M230,100 Q170,150 162,198"/>
+    <path d="M270,100 Q380,140 412,199"/>
+    <path d="M570,100 Q450,140 428,199"/>
+    <path d="M600,100 Q630,150 621,198"/>
+    <path d="M640,100 Q760,140 782,200"/>
+    <path d="M910,100 Q820,140 798,200"/>
+    <path d="M970,100 Q1040,140 1040,198"/>
+  </g>
+
+  <!-- Mixed styles on one line: a <tspan> -->
+  <text x="1190" y="290" font-size="17" fill="#5B6470" text-anchor="end"><tspan font-weight="600" fill="#1F4E8C">m2 and m4</tspan> could each belong to two tracks</text>
+</svg>

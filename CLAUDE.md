@@ -132,12 +132,18 @@ or a figure about 300 px tall plus 2 bullets.
 ## Figures
 
 - SVG in `figs/`, about 1200 units wide (`viewBox="0 0 1200 300"`), so text keeps its size.
-- Only `<rect>`, `<circle>`, `<ellipse>`, `<line>` (arrowheads from `marker-end`), `<text>` (one
-  line each, `font-size` at least 15) and `<g>` become PowerPoint shapes. No `<path>` outside
-  `<defs>`, no `transform`.
+- These become PowerPoint shapes: `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`
+  (elbow arrows), `<polygon>`, `<path>` (`M L H V Q C Z` only; curves become short straight
+  pieces), `<text>` and `<g>`. Arrowheads come from `marker-start` and `marker-end`. No
+  `transform`.
+- Text: one line per `<text>`, `font-size` at least 15. For mixed styles on one line, put a
+  `<tspan>` inside with its own `font-weight`, `fill`, `font-size` or `dx` (not `x`, `y` or
+  `dy`). `letter-spacing` is kept, for captions in capitals.
 - Palette from `tools/plain.css`: accent `#1F4E8C`, text `#1F2328`, muted `#5B6470`, soft fill
   `#EEF3FA`, outlines `#8C959F`, white. Copy the style of `figs/ai-in-the-chain.svg` and
-  `figs/workflow.svg`.
+  `figs/workflow.svg`. Examples: a decision diamond and elbow arrows in
+  `figs/try-ai-flow.svg`, curved links in `figs/association.svg`, a loop back in
+  `figs/slide-loop.svg` (the appendix of `radar.md`).
 - Plots: PNG in `figs/`, made by a script the user keeps.
 
 ## Don't
